@@ -139,11 +139,20 @@
             
             setTimeout(() => { output.scrollTop = output.scrollHeight; }, 50);
             
-            try {
+try {
                 const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=en&dt=t&q=${encodeURIComponent(text)}`);
                 const data = await res.json();
-                enDiv.innerText = data[0][0][0];
+                const enText = data[0][0][0];
+                enDiv.innerText = enText;
                 setTimeout(() => { output.scrollTop = output.scrollHeight; }, 50);
+
+                // ⭐ 번역 완료 즉시 내 PHP 서버로 데이터 쏘기
+                fetch('http://210.101.244.224:81/api.php', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ko: text, en: enText})
+                });
+
             } catch(e) {
                 enDiv.innerText = "[번역 오류]";
             }
