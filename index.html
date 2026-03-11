@@ -27,7 +27,8 @@
             flex-direction: column; 
             gap: 20px; 
             scroll-behavior: smooth; 
-            padding: 0px 15px 150px 15px; 
+            /* 하단 여백을 버튼 크기에 맞춰 조금 줄임 */
+            padding: 0px 15px 100px 15px; 
             box-sizing: border-box;
         }
         
@@ -35,23 +36,23 @@
         .korean { font-size: var(--ko-size); color: #ffffaa; line-height: 1.2; }
         .english { font-size: var(--en-size); color: #00ff00; font-weight: bold; line-height: 1.1; margin-top: 5px; }
         
+        /* 🗜️ 버튼 크기 절반으로 축소 & 우측 하단 구석으로 완전 밀착 */
         #btn { 
             position: fixed;
-            bottom: 30px;
-            right: 20px;
+            bottom: 10px;  /* 하단 끝으로 밀착 */
+            right: 10px;   /* 우측 끝으로 밀착 */
             z-index: 999;
-            font-size: 15px; 
-            padding: 12px 20px; 
+            font-size: 11px; /* 글씨 크기 축소 */
+            padding: 6px 12px; /* 버튼 덩치 축소 */
             background-color: #ff3333; 
             color: white; 
             border: none; 
-            border-radius: 30px; 
+            border-radius: 20px; 
             font-weight: bold; 
-            box-shadow: 0 4px 10px rgba(0,0,0,0.8);
-            opacity: 0.85; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.8);
+            opacity: 0.6; /* 가독성을 위해 살짝 더 투명하게 */
         }
 
-        /* 🔴🔵 우측 상단 상태 표시 점 스타일 */
         #recording-dot {
             position: fixed;
             top: 20px;
@@ -60,8 +61,8 @@
             height: 15px;
             border-radius: 50%;
             z-index: 1000;
-            display: none; /* 기본은 숨김 상태 */
-            animation: blink 1s infinite alternate; /* 1초마다 부드럽게 깜빡임 */
+            display: none; 
+            animation: blink 1s infinite alternate; 
         }
 
         @keyframes blink {
@@ -86,20 +87,17 @@
         recognition.lang = 'ko-KR';
         recognition.continuous = true;
 
-        // 1. 마이크가 켜져서 대기 중일 때 (파란색)
         recognition.onstart = () => {
             dot.style.display = 'block';
             dot.style.backgroundColor = '#00aaff'; 
             dot.style.boxShadow = '0 0 10px #00aaff';
         };
 
-        // 2. 사용자가 말을 시작해서 듣고 있을 때 (빨간색)
         recognition.onspeechstart = () => {
             dot.style.backgroundColor = '#ff3333';
             dot.style.boxShadow = '0 0 10px #ff3333';
         };
 
-        // 3. 말하기를 멈추고 다시 대기 상태로 돌아갈 때 (파란색)
         recognition.onspeechend = () => {
             dot.style.backgroundColor = '#00aaff';
             dot.style.boxShadow = '0 0 10px #00aaff';
@@ -118,7 +116,7 @@
             } else {
                 recognition.stop();
                 btn.style.backgroundColor = '#ff3333';
-                btn.innerText = '🎤 번역 시작';
+                btn.innerText = '🎤 시작';
                 isRecording = false;
             }
         };
@@ -151,7 +149,6 @@
             }
         };
 
-        // 4. 에러나 시간 초과로 마이크가 완전히 꺼졌을 때 (점 숨김) -> 곧바로 다시 켜짐
         recognition.onend = () => {
             dot.style.display = 'none';
             if (isRecording) {
