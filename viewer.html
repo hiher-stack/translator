@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>실시간 자막 (청중용)</title>
+    <style>
+        :root { --ko-size: 25px; --en-size: 55px; }
+        body { background-color: black; margin: 0; height: 100vh; font-family: sans-serif; overflow: hidden; }
+        #output { height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 20px 15px 100px 15px; box-sizing: border-box; }
+        .korean { font-size: var(--ko-size); color: #ffffaa; line-height: 1.2; }
+        .english { font-size: var(--en-size); color: #00ff00; font-weight: bold; line-height: 1.1; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div id="output">
+        <div style="text-align:center; color:gray; margin-top:50px;">실시간 자막을 기다리는 중...</div>
+    </div>
+    <script>
+        const output = document.getElementById('output');
+        let lastLength = 0;
+        
+        // ⭐ 3초마다 내 PHP 서버에서 데이터를 가져와서 화면에 뿌림
+        async function fetchData() {
+            try {
+                const res = await fetch('http://210.101.244.224:81/api.php');
+                const list = await res.json();
+                
+                if (list.length > lastLength) {
+                    output.innerHTML = ''; 
+                    list.forEach(item => {
+                        const block = document.createElement('div');
+                        block.innerHTML = `<div class="korean">${item.ko}</div><div class="english">${item.en}</div>`;
+                        output.appendChild(block);
+                    });
+                    output.scrollTop = output.scrollHeight;
+                    lastLength = list.length;
+                }
+            } catch(e) {}
+        }
+        setInterval(fetchData, 1000);
+
+        // 글자 크기 줌 기능
+        let baseKoSize = 25; let baseEnSize = 55; let initialDist = 0;
+        document.addEventListener('touchstart', (e) => { if (e.touches.length === 2) initialDist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY); }, {passive: false});
+        document.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 2) {
+                e.preventDefault();
+                let scale = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY) / initialDist;
+                document.documentElement.style.setProperty('--ko-size', Math.max(15, Math.min(80, baseKoSize * scale)) + 'px');
+                document.documentElement.style.setProperty('--en-size', Math.max(30, Math.min(150, baseEnSize * scale)) + 'px');
+                output.scrollTop = output.scrollHeight;
+            }
+        }, {passive: false});
+        document.addEventListener('touchend', (e) => { if (e.touches.length < 2 && initialDist > 0) { baseKoSize = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ko-size')); baseEnSize = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--en-size')); initialDist = 0; } });
+    </script>
+</body>
+</html>
